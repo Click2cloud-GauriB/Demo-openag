@@ -256,6 +256,11 @@
               <b>{{ key }}:</b> {{ value }} </br>
               {% endfor %}
            </p>
+           <h4>Custom Sensor Data</h4>
+            <p><b>Air Temperature:</b> {{ custom_sensor.sensor.reported.air_temperature_celsius }}</p>
+            <p><b>Humidity:</b> {{ custom_sensor.sensor.reported.air_humidity_percent }}</p>
+            <p><b>Soil Moisture:</b> {{ custom_sensor.sensor.reported.soil_moisture }}</p>
+            <p><b>Light Intensity:</b> {{ custom_sensor.sensor.reported.light }}</p>
          </div>
       </div>
    </div>

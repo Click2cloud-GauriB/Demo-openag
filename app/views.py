@@ -63,9 +63,9 @@ class Dashboard(views.APIView):
 
         # Get managers
         app_config = apps.get_app_config(APP_NAME)
-        coordinator = app_config.coordinator
-        network = coordinator.network
-        recipe = coordinator.recipe
+        coordinator = getattr(app_config, "coordinator", None)
+        network = coordinator.network if coordinator else None
+        recipe = coordinator.recipe if coordinator else None
 
         # Get current environment state object
         current_environment = viewers.EnvironmentViewer()  # TODO: Fix me!
@@ -78,6 +78,11 @@ class Dashboard(views.APIView):
 
         # Get datetime picker form
         datetime_form = forms.DateTimeForm()
+
+        from app.models import EnvironmentModel
+
+        latest_env = EnvironmentModel.objects.order_by('-id').first()
+        custom_sensor = latest_env.state if latest_env else {}
 
         # Build and return response
         response = {
@@ -97,7 +102,9 @@ class Dashboard(views.APIView):
             "recipe_current_environment_name": recipe.current_environment_name,
             "recipes": recipes,
             "datetime_form": datetime_form,
-            "network_is_connected": network.is_connected,
+            "network_is_connected": network.is_connected if network else False,
+
+            "custom_sensor": custom_sensor,
         }
 
         # Return response
@@ -149,7 +156,7 @@ class DeviceConfig(views.APIView):
         # Build and return response
         response = {
             "serial_number": os.getenv("SERIAL_NUMBER"),
-            "configs": configs, 
+            "configs": configs,
             "current_config_name": current_config_name}
         return Response(response)
 
@@ -272,7 +279,7 @@ class Logs(views.APIView):
 
         # Return response
         return Response({"serial_number": os.getenv("SERIAL_NUMBER"),
-                         "logs": logs, 
+                         "logs": logs,
                          "logs_json": json.dumps(logs)})
 
 

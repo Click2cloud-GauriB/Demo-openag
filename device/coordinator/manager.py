@@ -93,9 +93,11 @@ class CoordinatorManager(StateMachineManager):
 
         # Initialize managers
         self.recipe = RecipeManager(self.state)
-        self.iot = IotManager(self.state, self.recipe)  # type: ignore
-        self.recipe.set_iot(self.iot)
-        self.resource = ResourceManager(self.state, self.iot)  # type: ignore
+        # self.iot = IotManager(self.state, self.recipe)  # type: ignore
+        # self.recipe.set_iot(self.iot)
+        # self.resource = ResourceManager(self.state, self.iot)  # type: ignore
+        self.iot = None
+        self.resource = ResourceManager(self.state, None)
         self.network = NetworkManager(self.state)  # type: ignore
         self.upgrade = UpgradeManager(self.state)  # type: ignore
 
@@ -163,7 +165,7 @@ class CoordinatorManager(StateMachineManager):
             "Coordinator": self.mode,
             "Recipe": self.recipe.mode,
             "Network": self.network.mode,
-            "IoT": self.iot.mode,
+            "IoT": self.iot.mode if self.iot else "DISABLED",
             "Resource": self.resource.mode,
         }
 
@@ -307,7 +309,7 @@ class CoordinatorManager(StateMachineManager):
         # Spawn managers
         if not self.new_config:
             self.recipe.spawn()
-            self.iot.spawn()
+            # self.iot.spawn()
             self.resource.spawn()
             self.network.spawn()
             self.upgrade.spawn()
